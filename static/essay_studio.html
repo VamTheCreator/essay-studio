@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Essay Studio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .row-3 { grid-template-columns: 1fr; }
+    }
+
+    .custom-word-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-word-wrap.visible {
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-translate {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-translate:hover {
+      background: #dbeafe;
+    }
+
+    .btn-translate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-voice {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 7px 11px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-voice:hover {
+      background: #e2e8f0;
+    }
+
+    .mini-select {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      width: auto;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .essay-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 24px;
+    }
+
+    .essay-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .level-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .meta-pill {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .voice-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .essay-title {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .overview-box {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #1e3a8a;
+    }
+
+    .overview-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .translation-toolbar {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .translation-box {
+      display: none;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .translation-box.visible {
+      display: block;
+    }
+
+    .translation-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+
+    .translation-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .translation-p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #0f172a;
+    }
+
+    .paragraph-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .paragraph-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .paragraph-text {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .vocab-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .vocab-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .vocab-term {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .vocab-mm {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin-bottom: 3px;
+    }
+
+    .vocab-en {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tip-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid #eef2f6;
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .history-item:hover {
+      border-color: #bfdbfe;
+      background: var(--accent-soft);
+    }
+
+    .history-main {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .history-preview {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-date {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .empty-history {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">ESSAY STUDIO</div>
+      <h1>Learner Essay & Reading Studio</h1>
+      <p class="subtitle">Pick a title, level, word count, optional style, and key points—then read along with voice playback and fluent Burmese translation.</p>
+    </div>
+
+    <div class="form-card">
+      <div>
+        <label for="titleInput">Essay Title *</label>
+        <input
+          id="titleInput"
+          type="text"
+          placeholder="e.g., Why Learning English Opens New Doors"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="levelSelect">CEFR Level</label>
+          <select id="levelSelect">
+            <option value="A1-A2">A1–A2 (Beginner)</option>
+            <option value="B1-B2" selected>B1–B2 (Intermediate)</option>
+            <option value="C1-C2">C1–C2 (Advanced)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="wordCountSelect">Word Count</label>
+          <select id="wordCountSelect" onchange="handleWordCountChange()">
+            <option value="200">200 words</option>
+            <option value="300" selected>300 words (Default)</option>
+            <option value="500">500 words</option>
+            <option value="custom">Custom word count...</option>
+          </select>
+          <div id="customWordWrap" class="custom-word-wrap">
+            <input
+              id="customWordInput"
+              type="number"
+              min="50"
+              max="1500"
+              placeholder="Enter custom words (default 300)"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="styleSelect">Style (Optional)</label>
+          <select id="styleSelect">
+            <option value="" selected>Default / Natural</option>
+            <option value="Formal">Formal</option>
+            <option value="Conversational">Conversational</option>
+            <option value="Persuasive">Persuasive</option>
+            <option value="Narrative">Narrative</option>
+            <option value="Expository">Expository</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="pointsInput">Information / Points to Include (Optional)</label>
+        <textarea
+          id="pointsInput"
+          placeholder="Add specific facts, examples, or ideas you want in the essay..."
+        ></textarea>
+      </div>
+
+      <div class="form-footer">
+        <button id="generateBtn" class="btn-primary" onclick="generateEssay()">Generate Essay</button>
+      </div>
+    </div>
+
+    <div id="statusNote" class="status-note"></div>
+    <div id="errorBox" class="error-banner"></div>
+
+    <div id="essayCard" class="essay-card">
+      <div class="essay-top-bar">
+        <div class="pills">
+          <span id="essayLevelPill" class="level-pill"></span>
+          <span id="essayWordsPill" class="meta-pill"></span>
+          <span id="essayStylePill" class="meta-pill"></span>
+        </div>
+        <div class="voice-controls">
+          <select id="accentSelect" class="mini-select" aria-label="Voice Accent">
+            <option value="en-US" selected>US</option>
+            <option value="en-GB">UK</option>
+          </select>
+          <select id="rateSelect" class="mini-select" aria-label="Reading Speed">
+            <option value="0.8">0.8x Slow</option>
+            <option value="0.92" selected>0.92x Normal</option>
+            <option value="1.05">1.05x Brisk</option>
+          </select>
+          <button id="readAllBtn" type="button" class="btn-voice" onclick="readFullEssay()">🔊 Read Essay</button>
+          <button type="button" class="btn-secondary" onclick="stopSpeaking()">⏹ Stop</button>
+        </div>
+      </div>
+
+      <h2 id="essayTitleHeading" class="essay-title"></h2>
+
+      <div class="overview-box">
+        <div class="overview-label">Burmese Overview</div>
+        <div id="burmeseOverviewText"></div>
+      </div>
+
+      <div class="translation-toolbar">
+        <button id="translateBtn" type="button" class="btn-translate" onclick="toggleBurmeseTranslation()">
+          Translate to Fluent Burmese
+        </button>
+      </div>
+
+      <div id="translationBox" class="translation-box">
+        <div class="translation-heading">Fluent Burmese Translation</div>
+        <div id="translationParagraphs" class="translation-paragraphs"></div>
+      </div>
+
+      <div id="paragraphList" class="paragraph-list"></div>
+
+      <div class="section-heading">Helpful Words From This Essay</div>
+      <div id="vocabGrid" class="vocab-grid"></div>
+
+      <div id="readingTipBox" class="tip-box"></div>
+    </div>
+
+    <div class="history-card">
+      <div class="history-header">
+        <h3 id="historyHeading" class="history-title">Saved Essays (0)</h3>
+        <button class="btn-secondary" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="empty-history">Your generated essays will be saved here so you can practice reading them anytime.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "essay_studio_history_v1";
+    const DEFAULT_WORDS = 300;
+
+    const titleEl = document.getElementById("titleInput");
+    const levelEl = document.getElementById("levelSelect");
+    const wordCountSelectEl = document.getElementById("wordCountSelect");
+    const customWordWrapEl = document.getElementById("customWordWrap");
+    const customWordInputEl = document.getElementById("customWordInput");
+    const styleEl = document.getElementById("styleSelect");
+    const pointsEl = document.getElementById("pointsInput");
+    const accentEl = document.getElementById("accentSelect");
+    const rateEl = document.getElementById("rateSelect");
+    const genBtnEl = document.getElementById("generateBtn");
+    const statusEl = document.getElementById("statusNote");
+    const errorEl = document.getElementById("errorBox");
+    const essayCardEl = document.getElementById("essayCard");
+    const essayLevelPillEl = document.getElementById("essayLevelPill");
+    const essayWordsPillEl = document.getElementById("essayWordsPill");
+    const essayStylePillEl = document.getElementById("essayStylePill");
+    const essayTitleHeadingEl = document.getElementById("essayTitleHeading");
+    const burmeseOverviewTextEl = document.getElementById("burmeseOverviewText");
+    const translateBtnEl = document.getElementById("translateBtn");
+    const translationBoxEl = document.getElementById("translationBox");
+    const translationParagraphsEl = document.getElementById("translationParagraphs");
+    const paragraphListEl = document.getElementById("paragraphList");
+    const vocabGridEl = document.getElementById("vocabGrid");
+    const readingTipBoxEl = document.getElementById("readingTipBox");
+    const historyHeadingEl = document.getElementById("historyHeading");
+    const historyListEl = document.getElementById("historyList");
+
+    let essayHistory = loadHistory();
+    let currentEssay = null;
+    let translationVisible = false;
+    let activeUtterance = null;
+
+    function handleWordCountChange() {
+      const isCustom = wordCountSelectEl.value === "custom";
+      customWordWrapEl.classList.toggle("visible", isCustom);
+      if (isCustom) {
+        customWordInputEl.focus();
+      }
+    }
+
+    function getSelectedWordCount() {
+      if (wordCountSelectEl.value === "custom") {
+        const rawVal = parseInt(customWordInputEl.value, 10);
+        if (!Number.isNaN(rawVal) && rawVal >= 50 && rawVal <= 1500) {
+          return rawVal;
+        }
+        return DEFAULT_WORDS;
+      }
+      const preset = parseInt(wordCountSelectEl.value, 10);
+      return Number.isNaN(preset) ? DEFAULT_WORDS : preset;
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      activeUtterance = null;
+    }
+
+    function speakText(text, btn, onDoneCallback) {
+      if (!text) return;
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showError("Voice reading is not supported in this browser. Try Safari or Chrome.");
+        return;
+      }
+
+      const lang = accentEl.value || "en-US";
+      const rate = parseFloat(rateEl.value || "0.92") || 0.92;
+      const normalizedTarget = lang.toLowerCase().replace("_", "-");
+      const prefixTarget = normalizedTarget.split("-")[0];
+
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      activeUtterance = utter;
+      utter.lang = lang;
+      utter.rate = rate;
+
+      const voices = window.speechSynthesis.getVoices() || [];
+      const matchingLang = voices.filter((v) => (v.lang || "").toLowerCase().replace("_", "-") === normalizedTarget);
+      const fallbackLang = voices.filter((v) => (v.lang || "").toLowerCase().replace("_", "-").startsWith(prefixTarget));
+      const pool = matchingLang.length > 0 ? matchingLang : fallbackLang;
+      const preferredVoice =
+        pool.find((v) => /natural|neural|samantha|daniel|google/i.test(v.name)) ||
+        pool[0] ||
+        null;
+      if (preferredVoice) utter.voice = preferredVoice;
+
+      const originalLabel = btn ? btn.textContent : "";
+      const finish = () => {
+        if (btn) btn.textContent = originalLabel;
+        if (activeUtterance === utter) activeUtterance = null;
+        if (typeof onDoneCallback === "function") onDoneCallback();
+      };
+
+      if (btn) btn.textContent = "🔊...";
+      utter.onend = finish;
+      utter.onerror = (event) => {
+        finish();
+        if (event && event.error && event.error !== "interrupted" && event.error !== "canceled") {
+          statusEl.textContent = `Could not play audio (${event.error}). Check Silent mode and device TTS voices.`;
+        }
+      };
+
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utter);
+      } catch {
+        finish();
+        statusEl.textContent = "Unable to play audio on this device.";
+      }
+    }
+
+    function readFullEssay() {
+      if (!currentEssay || !currentEssay.essay_text) return;
+      const paragraphs = currentEssay.essay_text
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      const readAllBtn = document.getElementById("readAllBtn");
+      const origText = readAllBtn ? readAllBtn.textContent : "🔊 Read Essay";
+
+      let idx = 0;
+      const playNext = () => {
+        if (idx >= paragraphs.length) {
+          if (readAllBtn) readAllBtn.textContent = origText;
+          return;
+        }
+        const chunk = paragraphs[idx++];
+        speakText(chunk, readAllBtn, playNext);
+      };
+      playNext();
+    }
+
+    function renderTranslationBox(translationText) {
+      translationParagraphsEl.innerHTML = "";
+      const paras = (translationText || "")
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      paras.forEach((p) => {
+        const pEl = document.createElement("p");
+        pEl.className = "translation-p";
+        pEl.textContent = p;
+        translationParagraphsEl.appendChild(pEl);
+      });
+    }
+
+    function saveCurrentEssayToHistoryIfPresent() {
+      if (!currentEssay || !currentEssay.id) return;
+      const idx = essayHistory.findIndex((item) => item.id === currentEssay.id);
+      if (idx !== -1) {
+        essayHistory[idx] = { ...currentEssay };
+        saveHistory();
+        renderHistory();
+      }
+    }
+
+    async function toggleBurmeseTranslation() {
+      if (!currentEssay || !currentEssay.essay_text) return;
+
+      if (currentEssay.burmese_translation) {
+        translationVisible = !translationVisible;
+        renderTranslationBox(currentEssay.burmese_translation);
+        translationBoxEl.classList.toggle("visible", translationVisible);
+        translateBtnEl.textContent = translationVisible
+          ? "Hide Burmese Translation"
+          : "Show Fluent Burmese Translation";
+        return;
+      }
+
+      hideError();
+      translateBtnEl.disabled = true;
+      translateBtnEl.textContent = "Translating to Burmese...";
+      statusEl.textContent = "Translating essay into fluent Burmese...";
+
+      try {
+        const res = await fetch("/api/translate-essay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: currentEssay.title,
+            essay_text: currentEssay.essay_text
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not translate essay.");
+          translateBtnEl.textContent = "Translate to Fluent Burmese";
+          return;
+        }
+
+        currentEssay.burmese_translation = data.burmese_translation;
+        translationVisible = true;
+        renderTranslationBox(data.burmese_translation);
+        translationBoxEl.classList.add("visible");
+        translateBtnEl.textContent = "Hide Burmese Translation";
+        saveCurrentEssayToHistoryIfPresent();
+        statusEl.textContent = "Fluent Burmese translation ready.";
+      } catch {
+        showError("Network error while translating essay.");
+        translateBtnEl.textContent = "Translate to Fluent Burmese";
+      } finally {
+        translateBtnEl.disabled = false;
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(essayHistory));
+      } catch {}
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      statusEl.textContent = "";
+    }
+
+    function hideError() {
+      errorEl.style.display = "none";
+    }
+
+    function renderEssay(data) {
+      stopSpeaking();
+      currentEssay = data;
+      essayCardEl.style.display = "block";
+
+      const targetWords = data.word_count || DEFAULT_WORDS;
+      essayLevelPillEl.textContent = `Level: ${data.level}`;
+      essayWordsPillEl.textContent = `~${targetWords} Words`;
+      essayStylePillEl.textContent = `Style: ${data.style || "Natural"}`;
+      essayTitleHeadingEl.textContent = data.title;
+      burmeseOverviewTextEl.textContent = data.burmese_overview || "";
+      readingTipBoxEl.textContent = data.reading_tip ? `Reading Tip: ${data.reading_tip}` : "";
+
+      if (data.burmese_translation) {
+        translationVisible = true;
+        renderTranslationBox(data.burmese_translation);
+        translationBoxEl.classList.add("visible");
+        translateBtnEl.textContent = "Hide Burmese Translation";
+      } else {
+        translationVisible = false;
+        translationParagraphsEl.innerHTML = "";
+        translationBoxEl.classList.remove("visible");
+        translateBtnEl.textContent = "Translate to Fluent Burmese";
+      }
+
+      paragraphListEl.innerHTML = "";
+      const paragraphs = (data.essay_text || "")
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      paragraphs.forEach((para) => {
+        const row = document.createElement("div");
+        row.className = "paragraph-item";
+
+        const pEl = document.createElement("p");
+        pEl.className = "paragraph-text";
+        pEl.textContent = para;
+
+        const voiceBtn = document.createElement("button");
+        voiceBtn.type = "button";
+        voiceBtn.className = "btn-voice";
+        voiceBtn.textContent = "🔊";
+        voiceBtn.title = "Practice reading this paragraph";
+        voiceBtn.onclick = () => speakText(para, voiceBtn);
+
+        row.appendChild(pEl);
+        row.appendChild(voiceBtn);
+        paragraphListEl.appendChild(row);
+      });
+
+      vocabGridEl.innerHTML = "";
+      (data.key_vocab || []).forEach((v) => {
+        const chip = document.createElement("div");
+        chip.className = "vocab-chip";
+
+        const top = document.createElement("div");
+        top.className = "vocab-chip-top";
+
+        const termSpan = document.createElement("span");
+        termSpan.className = "vocab-term";
+        termSpan.textContent = v.term;
+
+        const vBtn = document.createElement("button");
+        vBtn.type = "button";
+        vBtn.className = "btn-voice";
+        vBtn.textContent = "🔊";
+        vBtn.onclick = () => speakText(v.term, vBtn);
+
+        top.appendChild(termSpan);
+        top.appendChild(vBtn);
+
+        const mmDiv = document.createElement("div");
+        mmDiv.className = "vocab-mm";
+        mmDiv.textContent = v.burmese_meaning;
+
+        const enDiv = document.createElement("div");
+        enDiv.className = "vocab-en";
+        enDiv.textContent = v.simple_meaning;
+
+        chip.appendChild(top);
+        chip.appendChild(mmDiv);
+        chip.appendChild(enDiv);
+        vocabGridEl.appendChild(chip);
+      });
+    }
+
+    function renderHistory() {
+      historyHeadingEl.textContent = `Saved Essays (${essayHistory.length})`;
+      historyListEl.innerHTML = "";
+
+      if (essayHistory.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty-history";
+        p.textContent = "Your generated essays will be saved here so you can practice reading them anytime.";
+        historyListEl.appendChild(p);
+        return;
+      }
+
+      essayHistory.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        btn.onclick = () => {
+          hideError();
+          renderEssay(item);
+          statusEl.textContent = `Loaded "${item.title}" (${item.created_at}).`;
+        };
+
+        const left = document.createElement("div");
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "history-main";
+        titleDiv.textContent = item.title;
+
+        const prevDiv = document.createElement("div");
+        prevDiv.className = "history-preview";
+        const wCount = item.word_count || DEFAULT_WORDS;
+        prevDiv.textContent = `${item.level} • ~${wCount} words • ${item.style || "Natural"}`;
+
+        left.appendChild(titleDiv);
+        left.appendChild(prevDiv);
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "history-date";
+        dateSpan.textContent = item.created_at || "";
+
+        btn.appendChild(left);
+        btn.appendChild(dateSpan);
+        historyListEl.appendChild(btn);
+      });
+    }
+
+    function addToHistory(data) {
+      const record = {
+        ...data,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        created_at: new Date().toLocaleString()
+      };
+      currentEssay = record;
+      essayHistory.unshift(record);
+      if (essayHistory.length > 25) essayHistory.pop();
+      saveHistory();
+      renderHistory();
+    }
+
+    function clearHistory() {
+      stopSpeaking();
+      essayHistory = [];
+      saveHistory();
+      renderHistory();
+      statusEl.textContent = "Cleared saved essays.";
+    }
+
+    async function generateEssay() {
+      const title = titleEl.value.trim();
+      const level = levelEl.value;
+      const word_count = getSelectedWordCount();
+      const style = styleEl.value.trim();
+      const key_points = pointsEl.value.trim();
+
+      if (!title) {
+        showError("Please enter an essay title first.");
+        return;
+      }
+
+      if (wordCountSelectEl.value === "custom" && customWordInputEl.value.trim()) {
+        const parsedCustom = parseInt(customWordInputEl.value, 10);
+        if (Number.isNaN(parsedCustom) || parsedCustom < 50 || parsedCustom > 1500) {
+          showError("Please enter a custom word count between 50 and 1500 words.");
+          return;
+        }
+      }
+
+      stopSpeaking();
+      hideError();
+      genBtnEl.disabled = true;
+      genBtnEl.textContent = "Writing Essay...";
+      statusEl.textContent = `Generating a ~${word_count}-word ${level} essay...`;
+
+      try {
+        const res = await fetch("/api/generate-essay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, level, word_count, style, key_points })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not generate essay.");
+          return;
+        }
+
+        addToHistory(data);
+        renderEssay(currentEssay);
+        statusEl.textContent = `Essay ready (~${word_count} words)! Use 🔊 to practice reading or click "Translate to Fluent Burmese".`;
+      } catch {
+        showError("Network error. Make sure the server is running.");
+      } finally {
+        genBtnEl.disabled = false;
+        genBtnEl.textContent = "Generate Essay";
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
